@@ -1,0 +1,20 @@
+{
+  "project": "Reproducible Multi-Domain LLM Benchmarking Framework",
+  "milestone": "Django Sprint 2 \u2014 Dataset Validation + Evaluation Engine",
+  "completed": [
+    "Fixed import_benchmark CLI option conflict",
+    "Dataset validation service and management command",
+    "Required-column, duplicate-ID, blank-field and domain-balance checks",
+    "Domain-specific exact-match, token-F1 and numerical matching algorithms",
+    "Long-form lexical similarity baseline",
+    "Evaluation persistence command",
+    "Unit tests for evaluation algorithms"
+  ],
+  "methodological_gaps_explicitly_not_hidden": [
+    "Coding tasks need executable test cases and sandboxed execution",
+    "Factual QA needs verified evidence/source metadata",
+    "Long-form writing needs Sentence-BERT + rubric before formal experiments",
+    "Consistency requires repeated runs"
+  ],
+  "next": "Sprint 3 \u2014 formal evaluators + provider adapters + pilot experiment"
+}

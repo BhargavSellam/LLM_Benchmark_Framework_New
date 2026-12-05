@@ -1,0 +1,390 @@
+
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="utf-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1">
+
+    <title>LLM Research Lab</title>
+
+    <link rel="stylesheet"
+          href="{% static 'benchmark/lab.css' %}?v=6.3">
+
+    {% block head %}
+    {% endblock %}
+
+    <style>
+
+        /* Model brand colours */
+
+        .idle-model:nth-child(1) {
+            --model-color: #00ad91;
+        }
+
+        .idle-model:nth-child(2) {
+            --model-color: #4285ff;
+        }
+
+        .idle-model:nth-child(3) {
+            --model-color: #d97750;
+        }
+
+        /* Smooth card transition */
+
+        .idle-model {
+            transition: transform 0.3s ease,
+                        box-shadow 0.3s ease,
+                        border-color 0.3s ease;
+        }
+
+        /* Hover animation */
+
+        .idle-model:hover {
+            transform: translateY(-3px);
+            border-color: var(--model-color);
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.06);
+        }
+
+        /* Thinking state */
+
+        .idle-model.thinking {
+            border-color: var(--model-color);
+
+            animation: modelGlow 1.8s ease-in-out infinite;
+        }
+
+        /* Brain icon animation */
+
+        .idle-model.thinking svg {
+            transform-origin: center;
+            animation: brainPulse 1.4s ease-in-out infinite;
+        }
+
+        /* Thinking status text */
+
+        .idle-model.thinking span {
+            color: var(--model-color);
+            font-weight: 500;
+        }
+
+        /* Loading dots */
+
+        .thinking-dots {
+            display: none;
+            align-items: center;
+            justify-content: center;
+            gap: 5px;
+            height: 12px;
+            margin-top: 4px;
+        }
+
+        .idle-model.thinking .thinking-dots {
+            display: flex;
+        }
+
+        .thinking-dots i {
+            display: block;
+            width: 5px;
+            height: 5px;
+            border-radius: 50%;
+            background: var(--model-color);
+
+            animation: thinkingBounce 1.2s infinite;
+        }
+
+        .thinking-dots i:nth-child(2) {
+            animation-delay: 0.15s;
+        }
+
+        .thinking-dots i:nth-child(3) {
+            animation-delay: 0.30s;
+        }
+
+        /* Brain pulse animation */
+
+        @keyframes brainPulse {
+
+            0%, 100% {
+                transform: scale(1);
+                opacity: 1;
+            }
+
+            50% {
+                transform: scale(1.3);
+                opacity: 0.55;
+            }
+
+        }
+
+        /* Model card glow */
+
+        @keyframes modelGlow {
+
+            0%, 100% {
+                box-shadow: 0 0 0 transparent;
+            }
+
+            50% {
+                box-shadow: 0 0 16px
+                    color-mix(
+                        in srgb,
+                        var(--model-color) 30%,
+                        transparent
+                    );
+            }
+
+        }
+
+        /* Animated loading dots */
+
+        @keyframes thinkingBounce {
+
+            0%, 60%, 100% {
+                transform: translateY(0);
+                opacity: 0.4;
+            }
+
+            30% {
+                transform: translateY(-5px);
+                opacity: 1;
+            }
+
+        }
+
+        /* Compare button loading state */
+
+        .compare-button:disabled {
+            cursor: wait;
+            opacity: 0.85;
+        }
+
+        /* Button spinner */
+
+        .button-spinner {
+            display: inline-block;
+            width: 15px;
+            height: 15px;
+            margin-right: 9px;
+            border: 2px solid rgba(255,255,255,0.4);
+            border-top-color: #ffffff;
+            border-radius: 50%;
+            vertical-align: -2px;
+
+            animation: spinnerRotate 0.8s linear infinite;
+        }
+
+        @keyframes spinnerRotate {
+
+            to {
+                transform: rotate(360deg);
+            }
+
+        }
+
+        /* Accessibility */
+
+        @media (prefers-reduced-motion: reduce) {
+
+            .idle-model,
+            .idle-model svg,
+            .thinking-dots i,
+            .button-spinner {
+                animation: none !important;
+                transition: none !important;
+            }
+
+        }
+
+    </style>
+
+</head>
+
+<body>
+
+    <div class="lab-shell">
+
+        <!-- Navigation bar -->
+
+        <header class="topbar">
+
+            <a class="brand"
+               href="{% url 'benchmark:live_compare' %}">
+
+                LLM Research Lab
+
+            </a>
+
+            <nav aria-label="Main navigation">
+
+                <a href="{% url 'benchmark:live_compare' %}"
+                   {% if request.resolver_match.url_name == 'live_compare' %}
+                   aria-current="page"
+                   {% endif %}>
+
+                    Playground
+
+                </a>
+
+                <a href="{% url 'benchmark:dashboard' %}"
+                   {% if request.resolver_match.url_name == 'dashboard' or request.resolver_match.url_name == 'research' %}
+                   aria-current="page"
+                   {% endif %}>
+
+                    Analytics
+
+                </a>
+
+                <a href="{% url 'benchmark:evaluation_details' %}"
+                   {% if request.resolver_match.url_name == 'evaluation_details' %}
+                   aria-current="page"
+                   {% endif %}>
+
+                    Evaluation Details
+
+                </a>
+
+                <a href="{% url 'benchmark:methodology' %}" {% if request.resolver_match.url_name == 'methodology' %}aria-current="page"{% endif %}>Evaluation Methodology</a>
+            <a href="{% url 'benchmark:local_evaluation' %}" {% if request.resolver_match.url_name == 'local_evaluation' %}aria-current="page"{% endif %}>Local Evaluation</a></nav>
+
+        </header>
+
+        <!-- Main application content -->
+
+        <main>
+
+            {% block content %}
+            {% endblock %}
+
+        </main>
+
+    </div>
+
+    <!-- Model thinking animation -->
+
+    <script>
+
+        document.addEventListener("DOMContentLoaded", function () {
+
+            const compareButton =
+                document.querySelector(".compare-button");
+
+            if (!compareButton) return;
+
+            const form = compareButton.closest("form");
+
+            if (!form) return;
+
+            const modelCards =
+                document.querySelectorAll(".idle-model");
+
+            const originalButtonContent =
+                compareButton.innerHTML;
+
+            let submitting = false;
+
+            /* Add loading dots to each model card */
+
+            modelCards.forEach(function (card) {
+
+                if (!card.querySelector(".thinking-dots")) {
+
+                    const dots =
+                        document.createElement("div");
+
+                    dots.className = "thinking-dots";
+
+                    dots.setAttribute("aria-hidden", "true");
+
+                    dots.innerHTML = "<i></i><i></i><i></i>";
+
+                    card.appendChild(dots);
+
+                }
+
+            });
+
+            /* Start animation when prompt is submitted */
+
+            form.addEventListener("submit", function (event) {
+
+                if (submitting) {
+
+                    event.preventDefault();
+
+                    return;
+
+                }
+
+                submitting = true;
+
+                form.setAttribute("aria-busy", "true");
+
+                modelCards.forEach(function (card) {
+
+                    card.classList.add("thinking");
+
+                    const status = card.querySelector("span");
+
+                    if (status) {
+
+                        status.textContent = "Thinking...";
+
+                        status.setAttribute("role", "status");
+
+                    }
+
+                });
+
+                compareButton.innerHTML =
+                    '<span class="button-spinner"></span>' +
+                    'Comparing Models...';
+
+                compareButton.setAttribute(
+                    "aria-disabled",
+                    "true"
+                );
+
+            });
+
+            /* Reset animation on browser navigation */
+
+            window.addEventListener("pageshow", function () {
+
+                submitting = false;
+
+                form.removeAttribute("aria-busy");
+
+                compareButton.removeAttribute("aria-disabled");
+
+                compareButton.disabled = false;
+
+                compareButton.innerHTML = originalButtonContent;
+
+                modelCards.forEach(function (card) {
+
+                    card.classList.remove("thinking");
+
+                    const status = card.querySelector("span");
+
+                    if (status) {
+
+                        status.textContent = "Awaiting prompt";
+
+                    }
+
+                });
+
+            });
+
+        });
+
+    </script>
+
+</body>
+
+</html>

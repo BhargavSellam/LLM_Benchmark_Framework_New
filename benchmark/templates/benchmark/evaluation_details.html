@@ -1,0 +1,77 @@
+{% extends "benchmark/base.html" %}
+{% load static %}
+{% block head %}
+<style>
+.evaluation-page{max-width:none;margin:0;padding:22px 0 36px;color:#101a3a}
+.evaluation-page .page-heading{margin:0 0 6px;font-size:clamp(25px,3vw,34px);font-weight:750;letter-spacing:-.5px}
+.evaluation-page .page-subtitle{margin:0 0 22px;color:#667085}
+.evaluation-tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:20px}
+.evaluation-tabs a{display:inline-flex;align-items:center;justify-content:center;padding:11px 20px;border:1px solid #d7e1f4;border-radius:10px;text-decoration:none;color:#14213f;font-weight:650;background:#fff;min-width:145px}
+.evaluation-tabs a[aria-current=page]{background:#245be8;border-color:#245be8;color:#fff}
+.evaluation-score-panel{border:1px solid #b9d1ff;background:linear-gradient(120deg,#f1f6ff,#e8f1ff);border-radius:14px;padding:22px 25px;margin-bottom:26px}
+.evaluation-score-label{font-weight:700;margin:0 0 2px;font-size:17px}
+.evaluation-score-value{font-size:clamp(38px,5vw,54px);line-height:1.1;font-weight:800;color:#1d5be9;margin:0 0 15px}
+.evaluation-feedback{border-top:1px solid #c6d9ff;padding-top:14px}
+.evaluation-feedback h2{font-size:19px;margin:0 0 8px;font-weight:750}
+.evaluation-feedback p{margin:0;line-height:1.65;white-space:pre-line}
+.evaluation-section-title{font-size:24px;font-weight:750;letter-spacing:-.3px;margin:0 0 14px}
+.evaluation-parameter-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.evaluation-parameter{border:1px solid #d6e1f5;border-radius:13px;padding:17px 18px;background:#fff;box-shadow:0 1px 2px rgba(16,24,40,.025)}
+.evaluation-parameter-top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:10px}
+.evaluation-parameter h3{font-size:17px;font-weight:750;margin:0}
+.evaluation-score-pill{background:#edf4ff;color:#173d9c;border-radius:8px;padding:5px 10px;font-weight:750;white-space:nowrap}
+.evaluation-progress{height:9px;background:#e3eaf5;border-radius:99px;overflow:hidden;margin-bottom:12px}
+.evaluation-progress span{display:block;height:100%;background:#2862ed;border-radius:99px}
+.evaluation-parameter p{margin:0;color:#344054;line-height:1.6;font-size:14.5px;white-space:pre-line}
+.evaluation-empty{border:1px dashed #cbd5e1;border-radius:14px;background:#fff;padding:28px;text-align:center;color:#667085}
+@media(max-width:760px){.evaluation-page{padding:16px 0}.evaluation-parameter-grid{grid-template-columns:1fr}.evaluation-score-panel{padding:18px}.evaluation-tabs a{flex:1;min-width:0}}
+</style>
+{% endblock %}
+{% block content %}
+<section class="evaluation-page">
+  <h1 class="page-heading">Detailed Evaluation Report</h1>
+  <p class="page-subtitle">Review the overall feedback and parameter-wise explanations for each model.</p>
+
+  {% if reports %}
+    <nav class="evaluation-tabs" aria-label="Select model evaluation">
+      {% for report in reports %}
+        <a href="{% url 'benchmark:evaluation_details' %}?model={{ forloop.counter0 }}"
+           {% if forloop.counter0 == selected_model %}aria-current="page"{% endif %}>
+          {{ report.provider }}
+        </a>
+      {% endfor %}
+    </nav>
+
+    {% if active_report %}
+      <section class="evaluation-score-panel" aria-labelledby="overall-score-heading">
+        <p class="evaluation-score-label" id="overall-score-heading">Overall Quality Score</p>
+        <p class="evaluation-score-value">{% if active_report.quality_percentage != None %}{{ active_report.quality_percentage|floatformat:1 }}%{% else %}—{% endif %}</p>
+        <div class="evaluation-feedback">
+          <h2>Overall Evaluation Feedback</h2>
+          <p>{{ active_report.overall_feedback }}</p>
+        </div>
+      </section>
+
+      <h2 class="evaluation-section-title">Detailed Evaluation Parameter Analysis</h2>
+      <div class="evaluation-parameter-grid">
+        {% for parameter in active_report.parameters %}
+          <article class="evaluation-parameter">
+            <div class="evaluation-parameter-top">
+              <h3>{{ parameter.label }}</h3>
+              <span class="evaluation-score-pill">{% if parameter.score != None %}{{ parameter.score|floatformat:1 }} / 5{% else %}— / 5{% endif %}</span>
+            </div>
+            <div class="evaluation-progress" aria-hidden="true"><span style="width:{{ parameter.percent }}%"></span></div>
+            <p>{{ parameter.explanation }}</p>
+          </article>
+        {% endfor %}
+      </div>
+    {% endif %}
+  {% else %}
+    <div class="evaluation-empty">
+      <h2>No evaluation report available yet</h2>
+      <p>Run a model comparison in Playground first. Once the models have been evaluated, their overall feedback and six parameter explanations will appear here.</p>
+      <p><a href="{% url 'benchmark:live_compare' %}">Return to Playground</a></p>
+    </div>
+  {% endif %}
+</section>
+{% endblock %}

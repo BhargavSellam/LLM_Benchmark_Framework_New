@@ -1,0 +1,379 @@
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    background: #fafafa;
+    color: #171717;
+    font: 15px/1.5 system-ui, "Segoe UI", Arial, sans-serif;
+}
+
+/* Main application container */
+
+.lab-shell {
+    width: 100%;
+    max-width: none;
+    min-height: 100vh;
+    margin: 0;
+    background: #ffffff;
+    border: 0;
+    border-radius: 0;
+    padding: 0 clamp(12px, 2.5vw, 48px) 24px;
+}
+
+/* Navigation bar */
+
+.topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    min-height: 65px;
+    border-bottom: 1px solid #e0e0e0;
+}
+
+.brand {
+    color: #2962ff;
+    text-decoration: none;
+    font-size: 18px;
+    font-weight: 600;
+}
+
+.topbar nav {
+    display: flex;
+    gap: 9px;
+}
+
+.topbar nav a {
+    color: #666666;
+    text-decoration: none;
+}
+
+.topbar nav a[aria-current="page"] {
+    color: #2962ff;
+    font-weight: 600;
+}
+
+/* Main content */
+
+main {
+    min-width: 0;
+    padding-top: 20px;
+}
+
+h1 {
+    font-size: 20px;
+    font-weight: 600;
+    margin: 0 0 9px;
+    line-height: 1.5;
+}
+
+h2 {
+    font-size: 18px;
+}
+
+p.sub {
+    font-size: 14px;
+    color: #666666;
+    margin: 0 0 11px;
+}
+
+/* Prompt input */
+
+textarea {
+    display: block;
+    width: 100%;
+    height: 120px;
+    min-height: 120px;
+    resize: vertical;
+    border: 1px solid #e0e0e0;
+    border-radius: 13px;
+    padding: 14px 12px;
+    font: inherit;
+    background: #ffffff;
+    color: inherit;
+}
+
+textarea::placeholder {
+    color: #929292;
+}
+
+/* Dataset upload area */
+
+.upload {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    border: 1px dashed #e0e0e0;
+    border-radius: 9px;
+    min-height: 74px;
+    margin: 12px 0;
+    padding: 12px;
+    cursor: pointer;
+}
+
+.upload strong {
+    font-weight: 600;
+    display: block;
+}
+
+.upload small {
+    display: block;
+    color: #666666;
+    font-size: 13px;
+    margin-top: 3px;
+    overflow-wrap: anywhere;
+}
+
+.upload input {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    width: 100%;
+    height: 100%;
+    cursor: pointer;
+}
+
+.upload:focus-within,
+textarea:focus-visible,
+button:focus-visible,
+a:focus-visible {
+    outline: 2px solid #2962ff;
+    outline-offset: 2px;
+}
+
+/* Compare Models button */
+
+button,
+.btn {
+    background: #255fe9;
+    border: 0;
+    color: white;
+    border-radius: 8px;
+    padding: 10px 15px;
+    font: inherit;
+    cursor: pointer;
+    text-decoration: none;
+    display: inline-block;
+}
+
+.compare-button {
+    width: 100%;
+    height: 50px;
+    font-weight: 650;
+}
+
+.compare-button:disabled {
+    opacity: 0.7;
+    cursor: wait;
+}
+
+/* Divider */
+
+hr {
+    border: 0;
+    border-top: 1px solid #e0e0e0;
+    margin: 20px 0;
+}
+
+/* Model cards */
+
+.idle-grid,
+.grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 12px;
+}
+
+.idle-model {
+    border: 1px solid #e0e0e0;
+    border-radius: 9px;
+    min-height: 111px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+}
+
+.idle-model svg {
+    margin-bottom: 10px;
+}
+
+.idle-model strong {
+    font-weight: 600;
+}
+
+.idle-model span,
+small,
+.muted,
+.hint {
+    color: #666666;
+    font-size: 13px;
+}
+
+/* Evaluation results */
+
+.card,
+section,
+.panel,
+.analytics-advanced {
+    border: 1px solid #e0e0e0;
+    border-radius: 10px;
+    padding: 15px;
+    margin: 12px 0;
+    overflow: auto;
+}
+
+.grid .card {
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
+.quality {
+    font-size: 26px;
+    font-weight: 700;
+}
+
+.scores {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 5px;
+    font-size: 13px;
+}
+
+.meta,
+.ops {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    font-size: 13px;
+}
+
+.response,
+pre {
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
+.error {
+    color: #aa1111;
+    margin: 10px 0;
+}
+
+/* Analytics dashboard */
+
+.tiles {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 10px;
+}
+
+.number {
+    font-size: 26px;
+    font-weight: 650;
+    color: #255fe9;
+}
+
+table {
+    border-collapse: collapse;
+    width: 100%;
+    font-size: 13px;
+}
+
+th,
+td {
+    padding: 8px;
+    text-align: left;
+    border-bottom: 1px solid #e0e0e0;
+    vertical-align: top;
+}
+
+input,
+select {
+    max-width: 100%;
+    padding: 6px;
+    border: 1px solid #dddddd;
+    border-radius: 6px;
+    font: inherit;
+}
+
+a {
+    color: #255fe9;
+}
+
+summary {
+    cursor: pointer;
+    font-weight: 600;
+}
+
+details {
+    margin: 10px 0;
+}
+
+dd {
+    margin: 0 0 8px;
+}
+
+.quality-label {
+    display: flex;
+    justify-content: space-between;
+    gap: 8px;
+}
+
+.dataset-preview {
+    overflow: auto;
+    max-height: 320px;
+}
+
+/* Mobile responsiveness */
+
+@media (max-width: 520px) {
+    .lab-shell {
+        padding: 0 12px 12px;
+    }
+
+    .brand {
+        font-size: 16px;
+    }
+
+    .topbar nav {
+        font-size: 13px;
+    }
+
+    .grid {
+        grid-template-columns: 1fr;
+    }
+
+    .idle-grid {
+        gap: 6px;
+    }
+
+    .idle-model span {
+        font-size: 11px;
+    }
+
+    .tiles {
+        grid-template-columns: 1fr;
+    }
+}
+
+/* Full-width responsive layouts and methodology */
+.topbar, .topbar nav { flex-wrap: wrap; }
+.topbar nav { gap: 10px 20px; }
+.topbar nav a { padding: 8px 0; }
+main, .card, section, .panel, .analytics-advanced { min-width: 0; }
+.methodology-grid { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 16px; }
+.methodology-grid > article { border: 1px solid #e0e0e0; border-radius: 12px; padding: 18px; min-width: 0; overflow-wrap: anywhere; }
+.methodology-grid h3 { margin: 0 0 8px; color: #255fe9; }
+.methodology-grid p { margin: 8px 0; }
+.methodology-page .reference { border-top: 1px solid #e0e0e0; padding: 12px 0; }
+.methodology-page .formula { font-size: 18px; font-weight: 600; color: #255fe9; overflow-wrap: anywhere; }
+.methodology-page .table-scroll { overflow-x: auto; }
+.methodology-page table { min-width: 700px; }
+@media (max-width: 900px) { .methodology-grid { grid-template-columns: repeat(2,minmax(0,1fr)); } }
+@media (max-width: 600px) { .topbar { align-items: flex-start; flex-direction: column; padding: 12px 0; gap: 4px; } .topbar nav { gap: 4px 14px; } .grid, .idle-grid, .tiles, .methodology-grid { grid-template-columns: 1fr; } }
+.topbar nav {flex-wrap:wrap;} #local-form select {margin-left:8px;padding:8px;border:1px solid #ddd;border-radius:8px;} @media(max-width:700px){.topbar{flex-wrap:wrap;padding:12px 0}.tiles{grid-template-columns:1fr}}
